@@ -97,7 +97,7 @@ func (b Bash) writeFlag(buf io.StringWriter, f *kong.Flag, parents ...string) {
 		}
 		completions = []string{comptag}
 	}
-	if envs := flagEnvs(f); len(envs) > 0 {
+	if envs := flagEnvs(f); !f.IsBool() && len(envs) > 0 {
 		for i := range envs {
 			envs[i] = "$" + envs[i]
 		}

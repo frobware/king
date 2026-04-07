@@ -79,27 +79,29 @@ func (z Zsh) writeFlag(buf io.StringWriter, f *kong.Flag) {
 		str.WriteString(strings.ToLower(f.Help))
 		str.WriteString(":")
 	}
-	values := flagEnums(f)
-	if len(values) > 0 {
-		str.WriteString("(")
-		for i, v := range f.EnumSlice() {
-			str.WriteString(v)
-			if i < len(values)-1 {
-				str.WriteString(" ")
+	if !f.IsBool() {
+		values := flagEnums(f)
+		if len(values) > 0 {
+			str.WriteString("(")
+			for i, v := range f.EnumSlice() {
+				str.WriteString(v)
+				if i < len(values)-1 {
+					str.WriteString(" ")
+				}
 			}
+			str.WriteString(")")
 		}
-		str.WriteString(")")
-	}
-	values = flagEnvs(f)
-	if len(values) > 0 {
-		str.WriteString("(")
-		for i, v := range values {
-			str.WriteString("$" + v)
-			if i < len(values)-1 {
-				str.WriteString(" ")
+		values = flagEnvs(f)
+		if len(values) > 0 {
+			str.WriteString("(")
+			for i, v := range values {
+				str.WriteString("$" + v)
+				if i < len(values)-1 {
+					str.WriteString(" ")
+				}
 			}
+			str.WriteString(")")
 		}
-		str.WriteString(")")
 	}
 	comptag := completion(f.Value, "zsh")
 	if comptag != "" {

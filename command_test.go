@@ -51,6 +51,15 @@ type T5 struct {
 	Bool *bool `help:"hello" completion:"blaa"`
 }
 
+// T6 tests that boolean flags with env tags do not produce value
+// completions. Before the fix, zsh would generate invalid syntax like
+// --verbose[Enable verbose output.]($VERBOSE) which zsh rejects.
+type T6 struct {
+	Verbose  bool   `help:"Enable verbose output." env:"VERBOSE"`
+	Insecure bool   `help:"Skip TLS verification." env:"INSECURE" short:"k"`
+	Format   string `help:"Output format." env:"FORMAT" enum:"json,yaml" default:"json"`
+}
+
 func TestBoolCompletionPanic(t *testing.T) {
 	defer func() {
 		// without this recover it would panic and thus fail the test

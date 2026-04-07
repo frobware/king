@@ -56,6 +56,28 @@ func TestZsh(t *testing.T) {
 	}
 }
 
+func TestBoolWithEnvNoValueCompletion(t *testing.T) {
+	parser := kong.Must(&T6{})
+	z := &Zsh{}
+	z.Completion(parser.Model.Node, "t6")
+	out := string(z.Out())
+
+	// Boolean flags with env tags must not have value completions.
+	// The correct form is: "--verbose[Enable verbose output.]"
+	// NOT: "--verbose[Enable verbose output.]($VERBOSE)"
+	if bytes.Contains(z.Out(), []byte("($VERBOSE)")) {
+		t.Errorf("boolean flag --verbose should not have env value completion, got:\n%s", out)
+	}
+	if bytes.Contains(z.Out(), []byte("($INSECURE)")) {
+		t.Errorf("boolean flag --insecure should not have env value completion, got:\n%s", out)
+	}
+
+	// Non-boolean flag with env should still have value completion.
+	if !bytes.Contains(z.Out(), []byte("($FORMAT)")) {
+		t.Errorf("non-boolean flag --format should have env value completion, got:\n%s", out)
+	}
+}
+
 func TestAction(t *testing.T) {
 	parser := kong.Must(&T1{})
 	z := &Zsh{}
